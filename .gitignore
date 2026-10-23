@@ -77,6 +77,10 @@ coverage.xml
 # -----------------------------------------------------------------------------
 # [6] IDE & EDITOR — preferensi lokal, tidak perlu di-share
 # -----------------------------------------------------------------------------
+
+# Kiro IDE — specs & task files (hanya relevan di lokal)
+.kiro/specs/
+
 # Visual Studio Code
 .vscode/
 *.code-workspace
