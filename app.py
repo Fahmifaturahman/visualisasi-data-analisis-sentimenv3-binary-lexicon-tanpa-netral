@@ -870,9 +870,10 @@ def footer() -> None:
     )
 
 
-def skeleton_loading() -> None:
+def skeleton_loading(container=None) -> None:
     """Tampilkan shimmer skeleton saat data sedang dimuat."""
-    st.markdown(
+    target = container if container is not None else st
+    target.markdown(
         """
         <div style="margin-top:8px;">
           <div class="skeleton skeleton-title"></div>
@@ -891,6 +892,22 @@ def skeleton_loading() -> None:
     )
 
 
+def _load_data_with_skeleton() -> tuple:
+    """Muat dataset utama sambil menampilkan skeleton loading lalu menghapusnya."""
+    placeholder = st.empty()
+    skeleton_loading(placeholder)
+    try:
+        return load_data()
+    except FileNotFoundError as e:
+        st.error(f"❌ {e}")
+        st.stop()
+    except Exception as e:
+        st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
+        st.stop()
+    finally:
+        placeholder.empty()
+
+
 # ---------------------------------------------------------------------------
 # SECTION 5: Halaman
 # ---------------------------------------------------------------------------
@@ -899,18 +916,7 @@ def skeleton_loading() -> None:
 # 5.1  page_overview
 # ------------------------------------------------------------------
 def page_overview() -> None:
-    _placeholder = st.empty()
-    _placeholder.markdown('<div id="_sk_overview">', unsafe_allow_html=True)
-    skeleton_loading()
-    _placeholder.empty()
-    try:
-        df_komentar, _df_video, _df_penceramah = load_data()
-    except FileNotFoundError as e:
-        st.error(f"❌ {e}")
-        st.stop()
-    except Exception as e:
-        st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
-        st.stop()
+    df_komentar, _df_video, _df_penceramah = _load_data_with_skeleton()
 
     ringkasan = load_ringkasan()
 
@@ -1037,17 +1043,7 @@ def page_overview() -> None:
 # 5.2  page_eda
 # ------------------------------------------------------------------
 def page_eda() -> None:
-    _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
-    try:
-        df_komentar, df_video, _df_penceramah = load_data()
-    except FileNotFoundError as e:
-        st.error(f"❌ {e}")
-        st.stop()
-    except Exception as e:
-        st.error(f"❌ {e}")
-        st.stop()
+    df_komentar, df_video, _df_penceramah = _load_data_with_skeleton()
 
     # ── Hero ──
     st.markdown(
@@ -1293,17 +1289,7 @@ def page_eda() -> None:
 # 5.3  page_evaluasi
 # ------------------------------------------------------------------
 def page_evaluasi() -> None:
-    _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
-    try:
-        df_komentar, _df_video, _df_penceramah = load_data()
-    except FileNotFoundError as e:
-        st.error(f"❌ {e}")
-        st.stop()
-    except Exception as e:
-        st.error(f"❌ {e}")
-        st.stop()
+    df_komentar, _df_video, _df_penceramah = _load_data_with_skeleton()
 
     ringkasan = load_ringkasan()
 
@@ -1590,17 +1576,7 @@ def page_demo() -> None:
 # 5.5  page_pencarian
 # ------------------------------------------------------------------
 def page_pencarian() -> None:
-    _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
-    try:
-        df_komentar, df_video, df_penceramah = load_data()
-    except FileNotFoundError as e:
-        st.error(f"❌ {e}")
-        st.stop()
-    except Exception as e:
-        st.error(f"❌ {e}")
-        st.stop()
+    df_komentar, df_video, df_penceramah = _load_data_with_skeleton()
 
     # ── Hero ──
     st.markdown(
@@ -1821,17 +1797,7 @@ def page_pencarian() -> None:
 # 5.6  page_ranking_penceramah
 # ------------------------------------------------------------------
 def page_ranking_penceramah() -> None:
-    _placeholder = st.empty()
-    skeleton_loading()
-    _placeholder.empty()
-    try:
-        df_komentar, df_video, df_penceramah = load_data()
-    except FileNotFoundError as e:
-        st.error(f"❌ {e}")
-        st.stop()
-    except Exception as e:
-        st.error(f"❌ {e}")
-        st.stop()
+    df_komentar, df_video, df_penceramah = _load_data_with_skeleton()
 
     # ── Hero ──
     st.markdown(
