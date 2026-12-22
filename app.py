@@ -42,7 +42,7 @@ from sklearn.metrics import (
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Analisis Sentimen Dakwah Digital — Bandung",
-    page_icon="🕌",
+    page_icon=":material/analytics:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -187,27 +187,39 @@ def inject_css() -> None:
         [data-testid="stSidebar"] * {{
             color: #e2e8f0 !important;
         }}
-        [data-testid="stSidebar"] .stRadio label {{
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 4px;
-            display: block;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: background 0.2s ease, transform 0.15s ease,
-                        box-shadow 0.2s ease;
+        [data-testid="stSidebarHeader"] {{
+            padding-bottom: 0 !important;
+            margin-bottom: -8px;
         }}
-        [data-testid="stSidebar"] .stRadio label:hover {{
+        [data-testid="stSidebarUserContent"] {{
+            padding-top: 0.25rem !important;
+        }}
+        .st-key-sidebar_nav [data-testid="stPageLink-NavLink"] {{
+            border-radius: 8px;
+            padding: 8px 12px !important;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }}
+        .st-key-sidebar_nav [data-testid="stPageLink-NavLink"]:hover {{
             background: rgba(255,255,255,0.12) !important;
             transform: translateX(4px);
         }}
-        /* Sidebar item aktif (checked) */
-        [data-testid="stSidebar"] .stRadio [aria-checked="true"] + label,
-        [data-testid="stSidebar"] .stRadio label:has(input:checked) {{
+        .st-key-sidebar_nav_active [data-testid="stPageLink-NavLink"] {{
             background: rgba(255,255,255,0.18) !important;
             border-left: 3px solid {C_ACCENT};
-            padding-left: 11px;
+            padding-left: 9px !important;
             font-weight: 600;
+        }}
+        .brand-badge {{
+            width: 48px;
+            height: 48px;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8fafc;
         }}
         [data-testid="stSidebar"] hr {{
             border-color: rgba(255,255,255,0.15) !important;
@@ -250,10 +262,13 @@ def inject_css() -> None:
             animation: fadeUp 0.55s ease-out 0.3s both;
         }}
         .page-hero .badge {{
-            background: rgba(255,255,255,0.18);
-            border: 1px solid rgba(255,255,255,0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.28);
             border-radius: 20px;
-            padding: 4px 14px;
+            padding: 5px 14px;
             font-size: 0.8rem;
             font-weight: 500;
             transition: background 0.2s, transform 0.2s;
@@ -313,8 +328,47 @@ def inject_css() -> None:
         .kpi-grid .kpi-card:nth-child(3) {{ animation-delay: 0.19s; }}
         .kpi-grid .kpi-card:nth-child(4) {{ animation-delay: 0.26s; }}
         .kpi-card .kpi-icon {{
-            font-size: 1.6rem;
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: {C_SECONDARY};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }}
+        .kpi-card .kpi-icon.kpi-icon-green {{
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #10b981;
+        }}
+        .rank-badge {{
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
             margin-bottom: 6px;
+        }}
+        .rank-1 {{
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }}
+        .rank-2 {{
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }}
+        .rank-3 {{
+            background: #ffedd5;
+            color: #9a3412;
+            border: 1px solid #fdba74;
         }}
         .kpi-card .kpi-value {{
             font-size: 1.65rem;
@@ -531,6 +585,9 @@ def inject_css() -> None:
             box-shadow: 0 10px 32px rgba(30,58,95,0.25);
         }}
         .profile-card h3 {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-size: 1.15rem;
             font-weight: 700;
             margin: 0 0 14px 0;
@@ -799,11 +856,9 @@ def validasi_input(teks: str) -> bool:
     return bool(teks.strip())
 
 
-def _render_wordcloud(teks_gabung: str, judul: str = "", bg: str = "white") -> None:
-    if not teks_gabung.strip():
-        st.info("Tidak cukup teks untuk membuat word cloud.")
-        return
-    wc  = WordCloud(
+@st.cache_data(show_spinner=False)
+def _build_wordcloud_png(teks_gabung: str, judul: str = "", bg: str = "white") -> bytes:
+    wc = WordCloud(
         width=900, height=420,
         background_color=bg,
         colormap="viridis" if bg == "white" else "cool",
@@ -818,19 +873,75 @@ def _render_wordcloud(teks_gabung: str, judul: str = "", bg: str = "white") -> N
     buf = io.BytesIO()
     plt.savefig(buf, format="png", bbox_inches="tight", dpi=130)
     plt.close(fig)
-    buf.seek(0)
-    st.image(buf, use_container_width=True)
+    return buf.getvalue()
+
+
+def _render_wordcloud(teks_gabung: str, judul: str = "", bg: str = "white") -> None:
+    if not teks_gabung.strip():
+        st.info("Tidak cukup teks untuk membuat word cloud.", icon=":material/info:")
+        return
+    png_bytes = _build_wordcloud_png(teks_gabung, judul, bg)
+    st.image(png_bytes, use_container_width=True)
+
+
+@st.cache_data(show_spinner=False)
+def top_kata(df: pd.DataFrame, sentimen: str = None, n: int = 15) -> pd.DataFrame:
+    subset = df if sentimen is None else df[df[KOLOM_LABEL] == sentimen]
+    teks = " ".join(subset[KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
+    ctr  = collections.Counter(teks.split())
+    return pd.DataFrame(ctr.most_common(n), columns=["Kata", "Frekuensi"])
+
+
+SVG_ICONS = {
+    "bar_chart": '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    "message_square": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    "book_open": '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    "scale": '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    "database": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+    "flask": '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+    "check_circle": '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+    "x_circle": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    "cpu": '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+    "sliders": '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+    "hash": '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+    "crosshair": '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+    "activity": '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+    "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    "graduation": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    "award": '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+    "folder": '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    "calendar": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    "play_circle": '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+    "arrow_left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+}
+
+
+def svg_icon(name: str, size: int = 18, color: str = "currentColor") -> str:
+    """Render inline monochrome SVG icon."""
+    body = SVG_ICONS.get(name)
+    if not body:
+        return name
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+        f'viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+        f'style="flex-shrink:0;vertical-align:middle;">{body}</svg>'
+    )
 
 
 def section_heading(label: str) -> None:
     st.markdown(f'<div class="section-heading">{label}</div>', unsafe_allow_html=True)
 
 
-def kpi_card(icon: str, value: str, label: str, delta: str = "") -> str:
+def kpi_card(icon: str, value: str, label: str, delta: str = "", accent: str = "blue") -> str:
     delta_html = f'<div class="kpi-delta">{delta}</div>' if delta else ""
+    icon_html = svg_icon(icon, size=20) if icon in SVG_ICONS else icon
+    icon_cls = "kpi-icon kpi-icon-green" if accent == "green" else "kpi-icon"
     return f"""
     <div class="kpi-card">
-      <div class="kpi-icon">{icon}</div>
+      <div class="{icon_cls}">{icon_html}</div>
       <div class="kpi-value">{value}</div>
       <div class="kpi-label">{label}</div>
       {delta_html}
@@ -861,7 +972,7 @@ def footer() -> None:
     st.markdown(
         f"""
         <div class="app-footer">
-            🕌 &nbsp; Sistem Analisis Sentimen Konten Dakwah Digital — Kota Bandung
+            Sistem Analisis Sentimen Konten Dakwah Digital — Kota Bandung
             &nbsp;|&nbsp; Peneliti: <strong>{NAMA_PENELITI}</strong> &nbsp;|&nbsp; NIM: <strong>{NIM}</strong>
             &nbsp;|&nbsp; Model: Multinomial Naive Bayes + TF-IDF
         </div>
@@ -899,10 +1010,10 @@ def _load_data_with_skeleton() -> tuple:
     try:
         return load_data()
     except FileNotFoundError as e:
-        st.error(f"❌ {e}")
+        st.error(str(e), icon=":material/error:")
         st.stop()
     except Exception as e:
-        st.error(f"❌ Terjadi kesalahan saat memuat data: {e}")
+        st.error(f"Terjadi kesalahan saat memuat data: {e}", icon=":material/error:")
         st.stop()
     finally:
         placeholder.empty()
@@ -924,17 +1035,17 @@ def page_overview() -> None:
     st.markdown(
         f"""
         <div class="page-hero">
-          <h1>🕌 Analisis Sentimen Konten Dakwah Digital<br>Kota Bandung</h1>
+          <h1>Analisis Sentimen Konten Dakwah Digital<br>Kota Bandung</h1>
           <p>
             Visualisasi hasil klasifikasi sentimen komentar YouTube dari penceramah dakwah Islam
             di Kota Bandung menggunakan <strong>Multinomial Naive Bayes</strong> dengan representasi fitur
             <strong>TF-IDF</strong> dan pelabelan berbasis <strong>Lexicon INSET</strong>.
           </p>
           <div class="badge-row">
-            <span class="badge">👤 {NAMA_PENELITI}</span>
-            <span class="badge">🎓 NIM {NIM}</span>
-            <span class="badge">🤖 Multinomial Naive Bayes</span>
-            <span class="badge">🎯 Akurasi 80.92%</span>
+            <span class="badge">{svg_icon("user", 14)} {NAMA_PENELITI}</span>
+            <span class="badge">{svg_icon("graduation", 14)} NIM {NIM}</span>
+            <span class="badge">{svg_icon("cpu", 14)} Multinomial Naive Bayes</span>
+            <span class="badge">{svg_icon("target", 14)} Akurasi 80.92%</span>
           </div>
         </div>
         """,
@@ -958,41 +1069,41 @@ def page_overview() -> None:
     st.markdown(
         f"""
         <div class="kpi-grid">
-          {kpi_card("💬", f"{total_komentar:,}", "Total Komentar Berlabel")}
-          {kpi_card("🎙️", str(jumlah_penceramah), "Penceramah")}
-          {kpi_card("📚", str(jumlah_topik), "Topik Dakwah")}
-          {kpi_card("🎯", akurasi_str, "Akurasi Model MNB")}
+          {kpi_card("message_square", f"{total_komentar:,}", "Total Komentar Berlabel")}
+          {kpi_card("users", str(jumlah_penceramah), "Penceramah")}
+          {kpi_card("book_open", str(jumlah_topik), "Topik Dakwah")}
+          {kpi_card("target", akurasi_str, "Akurasi Model MNB")}
         </div>
         <div class="kpi-grid">
-          {kpi_card("⚖️", f1_str, "F1-Score (Weighted)")}
-          {kpi_card("🏋️", f"{data_latih:,}" if isinstance(data_latih, int) else str(data_latih), "Data Latih (80%)")}
-          {kpi_card("🧪", f"{data_uji:,}" if isinstance(data_uji, int) else str(data_uji), "Data Uji (20%)")}
-          {kpi_card("✅", f"{jml_pos:,}", "Komentar Positif", f"{jml_pos/(jml_pos+jml_neg)*100:.1f}%" if (jml_pos+jml_neg)>0 else "")}
+          {kpi_card("scale", f1_str, "F1-Score (Weighted)")}
+          {kpi_card("database", f"{data_latih:,}" if isinstance(data_latih, int) else str(data_latih), "Data Latih (80%)")}
+          {kpi_card("flask", f"{data_uji:,}" if isinstance(data_uji, int) else str(data_uji), "Data Uji (20%)")}
+          {kpi_card("check_circle", f"{jml_pos:,}", "Komentar Positif", f"{jml_pos/(jml_pos+jml_neg)*100:.1f}%" if (jml_pos+jml_neg)>0 else "", accent="green")}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     # ── Pipeline Analisis ──
-    section_heading("📋 Pipeline Analisis")
+    section_heading("Pipeline Analisis")
     st.markdown(
         """
         <div class="pipeline-wrap">
           <div class="pipeline-step">
             <div class="step-num">1</div>
-            <h4>📥 Scraping</h4>
+            <h4>Scraping Data</h4>
             <p>Pengumpulan komentar YouTube via YouTube Data API v3 untuk penceramah dakwah Kota Bandung</p>
           </div>
           <div class="pipeline-arrow">→</div>
           <div class="pipeline-step">
             <div class="step-num">2</div>
-            <h4>🧹 Cleaning + EDA</h4>
+            <h4>Cleaning &amp; EDA</h4>
             <p>Normalisasi teks, penghapusan stopword, stemming Sastrawi, Word2Vec embedding, dan eksplorasi data</p>
           </div>
           <div class="pipeline-arrow">→</div>
           <div class="pipeline-step">
             <div class="step-num">3</div>
-            <h4>🤖 Labeling + MNB</h4>
+            <h4>Labeling &amp; Pemodelan MNB</h4>
             <p>Pelabelan sentimen via Lexicon INSET, pelatihan Multinomial Naive Bayes dengan TF-IDF, dan evaluasi performa</p>
           </div>
         </div>
@@ -1001,7 +1112,7 @@ def page_overview() -> None:
     )
 
     # ── Distribusi Sentimen ──
-    section_heading("📊 Distribusi Sentimen Keseluruhan")
+    section_heading("Distribusi Sentimen Keseluruhan")
 
     if dist_json:
         dist_df = pd.DataFrame(list(dist_json.items()), columns=["Sentimen", "Jumlah"])
@@ -1049,7 +1160,7 @@ def page_eda() -> None:
     st.markdown(
         """
         <div class="page-hero">
-          <h1>📊 EDA Dashboard</h1>
+          <h1>EDA Dashboard</h1>
           <p>Eksplorasi data interaktif — distribusi sentimen, pola penceramah, topik dakwah, dan analisis teks.</p>
         </div>
         """,
@@ -1080,7 +1191,7 @@ def page_eda() -> None:
         df_f = df_f[df_f[KOLOM_LABEL].isin(filter_sentimen)]
 
     if df_f.empty:
-        st.warning("⚠️ Tidak ada data yang sesuai dengan filter yang dipilih.")
+        st.warning("Tidak ada data yang sesuai dengan filter yang dipilih.", icon=":material/warning:")
         return
 
     st.markdown(
@@ -1089,17 +1200,25 @@ def page_eda() -> None:
         unsafe_allow_html=True,
     )
 
-    # ── Tab-based layout ──
-    tab1, tab2, tab3, tab4, tab5 = st.tabs([
-        "📊 Sentimen & Penceramah",
-        "📁 Topik & Heatmap",
-        "🔤 Analisis Teks",
-        "☁️ Word Cloud",
-        "🖼️ Grafik Notebook",
-    ])
+    # ── Sub-navigasi lazy-loaded (hanya bagian aktif yang dieksekusi) ──
+    eda_sections = [
+        ":material/bar_chart: Sentimen & Penceramah",
+        ":material/topic: Topik & Heatmap",
+        ":material/text_fields: Analisis Teks",
+        ":material/cloud: Word Cloud",
+        ":material/image: Grafik Notebook",
+    ]
+    eda_aktif = st.segmented_control(
+        "Bagian EDA",
+        options=eda_sections,
+        default=eda_sections[0],
+        required=True,
+        key="eda_section",
+        label_visibility="collapsed",
+    ) or eda_sections[0]
 
-    # ── Tab 1: Sentimen & Penceramah ──
-    with tab1:
+    # ── Bagian 1: Sentimen & Penceramah ──
+    if eda_aktif == eda_sections[0]:
         section_heading("Distribusi Sentimen")
         dist_sent = df_f[KOLOM_LABEL].value_counts().reset_index()
         dist_sent.columns = ["Sentimen", "Jumlah"]
@@ -1155,8 +1274,8 @@ def page_eda() -> None:
         fig3.update_layout(yaxis=dict(autorange="reversed"), legend_title="Sentimen")
         st.plotly_chart(plotly_theme(fig3, max(360, len(top15) * 24)), use_container_width=True)
 
-    # ── Tab 2: Topik & Heatmap ──
-    with tab2:
+    # ── Bagian 2: Topik & Heatmap ──
+    elif eda_aktif == eda_sections[1]:
         section_heading("Distribusi Topik Dakwah")
         dist_topik = df_f[KOLOM_TOPIK].value_counts().reset_index()
         dist_topik.columns = ["Topik", "Jumlah"]
@@ -1207,14 +1326,11 @@ def page_eda() -> None:
             h = max(420, len(pivot_matrix) * 18)
             st.plotly_chart(plotly_theme(fig5, h), use_container_width=True)
 
-    # ── Tab 3: Analisis Teks ──
-    with tab3:
+    # ── Bagian 3: Analisis Teks ──
+    elif eda_aktif == eda_sections[2]:
         section_heading("Top 30 Kata Paling Sering (Komentar Bersih)")
-        teks_semua = " ".join(df_f[KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
-        ctr_all    = collections.Counter(teks_semua.split())
-        top30      = ctr_all.most_common(30)
-        if top30:
-            df_top30 = pd.DataFrame(top30, columns=["Kata", "Frekuensi"])
+        df_top30 = top_kata(df_f, sentimen=None, n=30)
+        if not df_top30.empty:
             fig6 = px.bar(
                 df_top30, x="Frekuensi", y="Kata",
                 orientation="h", text="Frekuensi",
@@ -1227,51 +1343,59 @@ def page_eda() -> None:
 
         section_heading("Kata Dominan per Sentimen")
 
-        def top_kata(df, sentimen, n=15):
-            teks = " ".join(df[df[KOLOM_LABEL] == sentimen][KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
-            ctr  = collections.Counter(teks.split())
-            return pd.DataFrame(ctr.most_common(n), columns=["Kata", "Frekuensi"])
-
         c_pos, c_neg = st.columns(2)
         with c_pos:
-            df_pk = top_kata(df_f, "Positif")
+            df_pk = top_kata(df_f, "Positif", n=15)
             fig7a = px.bar(
                 df_pk, x="Frekuensi", y="Kata",
                 orientation="h", text="Frekuensi",
                 color_discrete_sequence=["#10b981"],
-                title="🟢 Top 15 Kata — Positif",
+                title="Top 15 Kata — Sentimen Positif",
             )
             fig7a.update_traces(textposition="outside", textfont_size=10)
             fig7a.update_layout(yaxis=dict(autorange="reversed"), showlegend=False)
             st.plotly_chart(plotly_theme(fig7a, 420), use_container_width=True)
         with c_neg:
-            df_nk = top_kata(df_f, "Negatif")
+            df_nk = top_kata(df_f, "Negatif", n=15)
             fig7b = px.bar(
                 df_nk, x="Frekuensi", y="Kata",
                 orientation="h", text="Frekuensi",
                 color_discrete_sequence=["#ef4444"],
-                title="🔴 Top 15 Kata — Negatif",
+                title="Top 15 Kata — Sentimen Negatif",
             )
             fig7b.update_traces(textposition="outside", textfont_size=10)
             fig7b.update_layout(yaxis=dict(autorange="reversed"), showlegend=False)
             st.plotly_chart(plotly_theme(fig7b, 420), use_container_width=True)
 
-    # ── Tab 4: Word Cloud ──
-    with tab4:
+    # ── Bagian 4: Word Cloud ──
+    elif eda_aktif == eda_sections[3]:
         section_heading("Word Cloud Komentar")
-        wc1, wc2, wc3 = st.tabs(["🌐 Semua", "🟢 Positif", "🔴 Negatif"])
-        with wc1:
+        wc_options = [
+            ":material/public: Semua",
+            ":material/thumb_up: Positif",
+            ":material/thumb_down: Negatif",
+        ]
+        wc_aktif = st.segmented_control(
+            "Filter Word Cloud",
+            options=wc_options,
+            default=wc_options[0],
+            required=True,
+            key="eda_wc_section",
+            label_visibility="collapsed",
+        ) or wc_options[0]
+
+        if wc_aktif == wc_options[0]:
             teks = " ".join(df_f[KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
             _render_wordcloud(teks, "Semua Sentimen")
-        with wc2:
+        elif wc_aktif == wc_options[1]:
             teks = " ".join(df_f[df_f[KOLOM_LABEL] == "Positif"][KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
             _render_wordcloud(teks, "Komentar Positif")
-        with wc3:
+        else:
             teks = " ".join(df_f[df_f[KOLOM_LABEL] == "Negatif"][KOLOM_KOMENTAR_BERSIH].dropna().astype(str))
             _render_wordcloud(teks, "Komentar Negatif")
 
-    # ── Tab 5: Grafik Notebook ──
-    with tab5:
+    # ── Bagian 5: Grafik Notebook ──
+    elif eda_aktif == eda_sections[4]:
         png_files = sorted(Path(DIR_EDA_REPORT).glob("*.png")) if Path(DIR_EDA_REPORT).exists() else []
         if png_files:
             section_heading(f"Grafik dari Notebook ({len(png_files)} file)")
@@ -1280,7 +1404,7 @@ def page_eda() -> None:
                 with cols[i % 2]:
                     st.image(str(png), caption=png.name, use_container_width=True)
         else:
-            st.info("ℹ️ Tidak ada file PNG di folder eda_report/.")
+            st.info("Tidak ada file PNG di folder eda_report/.", icon=":material/info:")
 
     footer()
 
@@ -1297,7 +1421,7 @@ def page_evaluasi() -> None:
     st.markdown(
         """
         <div class="page-hero">
-          <h1>📈 Evaluasi Model</h1>
+          <h1>Evaluasi Model</h1>
           <p>Performa Multinomial Naive Bayes dengan TF-IDF pada dataset komentar YouTube dakwah Kota Bandung.</p>
         </div>
         """,
@@ -1306,20 +1430,20 @@ def page_evaluasi() -> None:
 
     # ── Ringkasan Model ──
     if ringkasan:
-        section_heading("📋 Ringkasan Model")
+        section_heading("Ringkasan Model")
         st.markdown(
             f"""
             <div class="kpi-grid">
-              {kpi_card("🤖", ringkasan.get("model", "MNB"), "Model")}
-              {kpi_card("🔢", str(ringkasan.get("alpha", "N/A")), "Alpha (Laplace Smoothing)")}
-              {kpi_card("📦", f"{ringkasan.get('total_data', 0):,}", "Total Data Berlabel")}
-              {kpi_card("🔠", f"{ringkasan.get('jumlah_fitur', 5000):,}", "Fitur TF-IDF")}
+              {kpi_card("cpu", ringkasan.get("model", "MNB"), "Model")}
+              {kpi_card("sliders", str(ringkasan.get("alpha", "N/A")), "Alpha (Laplace Smoothing)")}
+              {kpi_card("database", f"{ringkasan.get('total_data', 0):,}", "Total Data Berlabel")}
+              {kpi_card("hash", f"{ringkasan.get('jumlah_fitur', 5000):,}", "Fitur TF-IDF")}
             </div>
             <div class="kpi-grid">
-              {kpi_card("🎯", f"{ringkasan.get('accuracy', 0):.4f}", "Accuracy")}
-              {kpi_card("🔍", f"{ringkasan.get('precision', 0):.4f}", "Precision (Weighted)")}
-              {kpi_card("📡", f"{ringkasan.get('recall', 0):.4f}", "Recall (Weighted)")}
-              {kpi_card("⚖️", f"{ringkasan.get('f1_score', 0):.4f}", "F1-Score (Weighted)")}
+              {kpi_card("target", f"{ringkasan.get('accuracy', 0):.4f}", "Accuracy")}
+              {kpi_card("crosshair", f"{ringkasan.get('precision', 0):.4f}", "Precision (Weighted)")}
+              {kpi_card("activity", f"{ringkasan.get('recall', 0):.4f}", "Recall (Weighted)")}
+              {kpi_card("scale", f"{ringkasan.get('f1_score', 0):.4f}", "F1-Score (Weighted)")}
             </div>
             """,
             unsafe_allow_html=True,
@@ -1328,7 +1452,7 @@ def page_evaluasi() -> None:
     # ── Prep Data Test ──
     df_test = df_komentar[df_komentar[KOLOM_SPLIT] == "test"].copy()
     if df_test.empty:
-        st.info("ℹ️ Data split test tidak tersedia.")
+        st.info("Data split test tidak tersedia.", icon=":material/info:")
         return
 
     df_test = df_test.dropna(subset=[KOLOM_PREDIKSI])
@@ -1336,7 +1460,7 @@ def page_evaluasi() -> None:
     df_test = df_test[df_test[KOLOM_PREDIKSI].isin(KELAS_SENTIMEN)]
 
     if df_test.empty:
-        st.info("ℹ️ Data test tidak cukup untuk evaluasi.")
+        st.info("Data test tidak cukup untuk evaluasi.", icon=":material/info:")
         return
 
     y_true = df_test[KOLOM_LABEL]
@@ -1394,10 +1518,10 @@ def page_evaluasi() -> None:
     f1        = f1_score(y_true, y_pred, average="weighted", zero_division=0)
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("🎯 Accuracy",         f"{accuracy:.4f}")
-    m2.metric("🔍 Precision (w.avg)", f"{precision:.4f}")
-    m3.metric("📡 Recall (w.avg)",    f"{recall:.4f}")
-    m4.metric("⚖️ F1-Score (w.avg)",  f"{f1:.4f}")
+    m1.metric("Accuracy",          f"{accuracy:.4f}")
+    m2.metric("Precision (w.avg)", f"{precision:.4f}")
+    m3.metric("Recall (w.avg)",    f"{recall:.4f}")
+    m4.metric("F1-Score (w.avg)",  f"{f1:.4f}")
 
     # ── Classification Report ──
     section_heading("Classification Report per Kelas")
@@ -1420,7 +1544,7 @@ def page_evaluasi() -> None:
     ]
     existing = [p for p in png_grafik if os.path.exists(p)]
     if existing:
-        section_heading("📊 Grafik dari Notebook")
+        section_heading("Grafik dari Notebook")
         cols = st.columns(min(len(existing), 2))
         for i, p in enumerate(existing):
             with cols[i % 2]:
@@ -1430,7 +1554,7 @@ def page_evaluasi() -> None:
     section_heading("Tabel Misklasifikasi (Prediksi Salah)")
     df_salah = df_test[df_test[KOLOM_LABEL] != df_test[KOLOM_PREDIKSI]].copy()
     if df_salah.empty:
-        st.success("✅ Tidak ada prediksi yang salah pada data test!")
+        st.success("Tidak ada prediksi yang salah pada data test!", icon=":material/check_circle:")
     else:
         kolom_tampil = [
             c for c in [KOLOM_KOMENTAR_TEXT, KOLOM_CHANNEL, KOLOM_TOPIK, KOLOM_LABEL, KOLOM_PREDIKSI]
@@ -1454,17 +1578,17 @@ def page_demo() -> None:
         model_nb, vectorizer = load_model()
         stemmer, stopword_remover = init_sastrawi()
     except (FileNotFoundError, ImportError) as e:
-        st.error(f"❌ {e}")
+        st.error(str(e), icon=":material/error:")
         st.stop()
     except Exception as e:
-        st.error(f"❌ {e}")
+        st.error(str(e), icon=":material/error:")
         st.stop()
 
     # ── Hero ──
     st.markdown(
         """
         <div class="page-hero">
-          <h1>🤖 Demo Klasifikasi Real-Time</h1>
+          <h1>Demo Klasifikasi Real-Time</h1>
           <p>Masukkan komentar berbahasa Indonesia tentang konten dakwah, model akan mengklasifikasikan sentimen secara langsung.</p>
         </div>
         """,
@@ -1486,7 +1610,7 @@ def page_demo() -> None:
     c_input, c_result = st.columns([3, 2])
 
     with c_input:
-        section_heading("✍️ Input Komentar")
+        section_heading("Input Komentar")
         pilihan = st.selectbox("Pilih contoh:", CONTOH)
         teks_default = "" if pilihan == CONTOH[0] else pilihan
         teks_asli = st.text_area(
@@ -1496,14 +1620,14 @@ def page_demo() -> None:
             placeholder="Ketik atau tempel komentar berbahasa Indonesia...",
             label_visibility="collapsed",
         )
-        submit = st.button("🔍 Klasifikasi Sekarang", type="primary", use_container_width=True)
+        submit = st.button("Klasifikasi Sekarang", type="primary", icon=":material/search:", use_container_width=True)
 
     with c_result:
-        section_heading("📋 Hasil")
+        section_heading("Hasil Prediksi")
         result_placeholder = st.empty()
         result_placeholder.markdown(
             '<div class="info-card" style="text-align:center;color:#94a3b8;padding:40px 20px;">'
-            '<div style="font-size:2rem;margin-bottom:8px;">⬅️</div>'
+            f'<div style="margin-bottom:10px;color:#94a3b8;">{svg_icon("arrow_left", 28)}</div>'
             '<div style="font-size:0.9rem;">Masukkan komentar dan klik Klasifikasi</div>'
             '</div>',
             unsafe_allow_html=True,
@@ -1511,7 +1635,7 @@ def page_demo() -> None:
 
     if submit:
         if not validasi_input(teks_asli):
-            st.warning("⚠️ Input tidak boleh kosong.")
+            st.warning("Input tidak boleh kosong.", icon=":material/warning:")
             return
 
         with st.spinner("Menganalisis..."):
@@ -1527,7 +1651,7 @@ def page_demo() -> None:
         is_pos  = label_pred == "Positif"
         res_cls = "result-positif" if is_pos else "result-negatif"
         res_col = "#10b981" if is_pos else "#ef4444"
-        res_ico = "💚" if is_pos else "❤️"
+        res_ico = svg_icon("check_circle" if is_pos else "x_circle", 15, res_col)
         res_msg = "Apresiasi, pujian, atau dukungan terhadap konten dakwah." if is_pos else \
                   "Kritik, ketidaksetujuan, atau komentar tidak mendukung."
 
@@ -1535,7 +1659,7 @@ def page_demo() -> None:
             result_placeholder.markdown(
                 f"""
                 <div class="{res_cls}">
-                  <div class="result-label">{res_ico} Prediksi Sentimen</div>
+                  <div class="result-label" style="display:inline-flex;align-items:center;gap:6px;">{res_ico} Prediksi Sentimen</div>
                   <div class="result-sentiment" style="color:{res_col};">{label_pred}</div>
                   <div class="result-prob">Keyakinan: {prob_max:.1%}</div>
                   <div style="font-size:0.78rem;margin-top:10px;opacity:0.75;">{res_msg}</div>
@@ -1545,7 +1669,7 @@ def page_demo() -> None:
             )
 
         # ── Probabilitas chart ──
-        section_heading("📊 Probabilitas per Kelas")
+        section_heading("Probabilitas per Kelas")
         df_proba = pd.DataFrame({"Kelas": kelas_nb, "Probabilitas": proba})
         fig_proba = px.bar(
             df_proba, x="Kelas", y="Probabilitas",
@@ -1558,7 +1682,7 @@ def page_demo() -> None:
         st.plotly_chart(plotly_theme(fig_proba, 280), use_container_width=True)
 
         # ── Preprocessing steps ──
-        section_heading("🔬 Langkah Preprocessing")
+        section_heading("Langkah Preprocessing")
         steps = [
             ("1. Teks Asli", teks_asli),
             ("2. Setelah Cleaning (hapus URL, mention, emoji, non-alpha, lowercase)", teks_bersih),
@@ -1582,7 +1706,7 @@ def page_pencarian() -> None:
     st.markdown(
         """
         <div class="page-hero">
-          <h1>🔍 Pencarian Penceramah &amp; Video</h1>
+          <h1>Pencarian Penceramah &amp; Video</h1>
           <p>Jelajahi profil sentimen setiap penceramah, lihat distribusi komentar, dan detail tiap video.</p>
         </div>
         """,
@@ -1596,10 +1720,10 @@ def page_pencarian() -> None:
     )
 
     if not daftar_penceramah:
-        st.warning("⚠️ Tidak ada data penceramah.")
+        st.warning("Tidak ada data penceramah.", icon=":material/warning:")
         return
 
-    penceramah_dipilih = st.selectbox("🎙️ Pilih Penceramah:", options=daftar_penceramah)
+    penceramah_dipilih = st.selectbox("Pilih Penceramah:", options=daftar_penceramah)
 
     # ── Data penceramah ──
     df_kom_p = df_komentar[df_komentar[KOLOM_CHANNEL] == penceramah_dipilih]
@@ -1618,7 +1742,7 @@ def page_pencarian() -> None:
     st.markdown(
         f"""
         <div class="profile-card">
-          <h3>👤 {penceramah_dipilih}</h3>
+          <h3>{svg_icon("user", 18, "#e2e8f0")} {penceramah_dipilih}</h3>
           <div class="stat-row">
             <div class="stat-item">
               <span class="stat-val">{total_k:,}</span>
@@ -1674,11 +1798,11 @@ def page_pencarian() -> None:
 
     # ── Pilih Video ──
     if df_vid_p.empty:
-        st.info("ℹ️ Tidak ada data video untuk penceramah ini.")
+        st.info("Tidak ada data video untuk penceramah ini.", icon=":material/info:")
         footer()
         return
 
-    section_heading("🎬 Detail Video")
+    section_heading("Detail Video")
 
     # Tabel video
     kolom_v_display = [c for c in [
@@ -1686,7 +1810,7 @@ def page_pencarian() -> None:
         "total_komentar", "Positif", "Negatif",
         "pct_positif", "sentimen_dominan"
     ] if c in df_vid_p.columns]
-    with st.expander("📊 Tabel Semua Video Penceramah Ini"):
+    with st.expander("Tabel Semua Video Penceramah Ini", icon=":material/table_chart:"):
         st.dataframe(df_vid_p[kolom_v_display].reset_index(drop=True), use_container_width=True)
 
     label_opts = [
@@ -1717,13 +1841,20 @@ def page_pencarian() -> None:
     )
 
     # Video info card
-    yt_link = f'<a href="https://www.youtube.com/watch?v={video_id}" target="_blank">▶️ Tonton di YouTube</a>' if vid_ok else ""
+    yt_link = (
+        f'<a href="https://www.youtube.com/watch?v={video_id}" target="_blank" '
+        f'style="display:inline-flex;align-items:center;gap:4px;">'
+        f'{svg_icon("play_circle", 14)} Tonton di YouTube</a>'
+        if vid_ok else ""
+    )
     st.markdown(
         f"""
         <div class="info-card">
           <div style="font-size:1.05rem;font-weight:700;color:{C_TEXT};margin-bottom:8px;">{judul_v}</div>
-          <div style="font-size:0.83rem;color:{C_MUTED};margin-bottom:10px;">
-            📁 {topik_v} &nbsp;|&nbsp; 📅 {tanggal_v} &nbsp;|&nbsp; {yt_link}
+          <div style="font-size:0.83rem;color:{C_MUTED};margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <span style="display:inline-flex;align-items:center;gap:4px;">{svg_icon("folder", 14)} {topik_v}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">{svg_icon("calendar", 14)} {tanggal_v}</span>
+            {yt_link}
           </div>
           {"<p style='font-size:0.85rem;color:" + C_TEXT + ";'><strong>Ringkasan:</strong> " + str(ringkasan_v) + "</p>" if ringkasan_v else ""}
           {"<p style='font-size:0.85rem;color:" + C_TEXT + ";margin-top:4px;'><strong>Kesimpulan:</strong> " + str(kesimpulan_v) + "</p>" if kesimpulan_v else ""}
@@ -1735,13 +1866,13 @@ def page_pencarian() -> None:
     # Metrics video
     if vid_total is not None and not (isinstance(vid_total, float) and pd.isna(vid_total)):
         mv1, mv2, mv3, mv4 = st.columns(4)
-        mv1.metric("💬 Total Komentar", f"{int(vid_total):,}")
+        mv1.metric("Total Komentar", f"{int(vid_total):,}")
         if vid_pos is not None and not (isinstance(vid_pos, float) and pd.isna(vid_pos)):
-            mv2.metric("✅ Positif", f"{int(vid_pos):,}", f"{vid_pct_pos:.1f}%" if vid_pct_pos else None)
+            mv2.metric("Positif", f"{int(vid_pos):,}", f"{vid_pct_pos:.1f}%" if vid_pct_pos else None)
         if vid_neg is not None and not (isinstance(vid_neg, float) and pd.isna(vid_neg)):
-            mv3.metric("❌ Negatif", f"{int(vid_neg):,}", f"{vid_pct_neg:.1f}%" if vid_pct_neg else None, delta_color="inverse")
+            mv3.metric("Negatif", f"{int(vid_neg):,}", f"{vid_pct_neg:.1f}%" if vid_pct_neg else None, delta_color="inverse")
         if vid_dom:
-            mv4.metric("🏆 Dominan", str(vid_dom))
+            mv4.metric("Sentimen Dominan", str(vid_dom))
 
     # Embed YouTube
     if vid_ok:
@@ -1758,7 +1889,7 @@ def page_pencarian() -> None:
     )
 
     if df_kom_v.empty:
-        st.info("ℹ️ Tidak ada komentar untuk video ini.")
+        st.info("Tidak ada komentar untuk video ini.", icon=":material/info:")
         footer()
         return
 
@@ -1778,13 +1909,14 @@ def page_pencarian() -> None:
             _render_wordcloud(teks_v)
 
     # Sampel komentar
-    section_heading("💬 Sampel Komentar per Sentimen")
+    section_heading("Sampel Komentar per Sentimen")
     for kelas in KELAS_SENTIMEN:
         df_k = df_kom_v[df_kom_v[KOLOM_LABEL] == kelas]
         if df_k.empty:
             continue
         col_k = KOLOM_KOMENTAR_TEXT if KOLOM_KOMENTAR_TEXT in df_k.columns else KOLOM_KOMENTAR_BERSIH
-        with st.expander(f"{'🟢' if kelas=='Positif' else '🔴'} {kelas} — {len(df_k):,} komentar"):
+        kelas_icon = ":material/thumb_up:" if kelas == "Positif" else ":material/thumb_down:"
+        with st.expander(f"{kelas} — {len(df_k):,} komentar", icon=kelas_icon):
             st.dataframe(
                 df_k[[col_k]].head(30).rename(columns={col_k: "Komentar"}),
                 use_container_width=True,
@@ -1803,7 +1935,7 @@ def page_ranking_penceramah() -> None:
     st.markdown(
         """
         <div class="page-hero">
-          <h1>🏆 Ranking Penceramah</h1>
+          <h1>Ranking Penceramah</h1>
           <p>Peringkat penceramah berdasarkan persentase komentar positif, volume komentar, dan sentimen dominan.</p>
         </div>
         """,
@@ -1811,7 +1943,7 @@ def page_ranking_penceramah() -> None:
     )
 
     if df_penceramah.empty:
-        st.warning("⚠️ Data penceramah tidak tersedia.")
+        st.warning("Data penceramah tidak tersedia.", icon=":material/warning:")
         return
 
     df_p = df_penceramah.copy()
@@ -1824,8 +1956,8 @@ def page_ranking_penceramah() -> None:
 
     # ── Top 3 highlight ──
     top3 = df_p.head(3)
-    medals = ["🥇", "🥈", "🥉"]
-    section_heading("🎖️ Top 3 Penceramah Sentimen Positif Tertinggi")
+    rank_classes = ["rank-1", "rank-2", "rank-3"]
+    section_heading("Top 3 Penceramah Sentimen Positif Tertinggi")
     cols3 = st.columns(3)
     for i, (_, row) in enumerate(top3.iterrows()):
         with cols3[i]:
@@ -1835,8 +1967,8 @@ def page_ranking_penceramah() -> None:
             st.markdown(
                 f"""
                 <div class="info-card" style="text-align:center;padding:24px 16px;">
-                  <div style="font-size:2.2rem;">{medals[i]}</div>
-                  <div style="font-weight:700;font-size:0.9rem;color:{C_TEXT};margin:8px 0 4px;">{nama}</div>
+                  <div class="rank-badge {rank_classes[i]}">{svg_icon("award", 14)} Peringkat #{i + 1}</div>
+                  <div style="font-weight:700;font-size:0.95rem;color:{C_TEXT};margin:8px 0 4px;">{nama}</div>
                   <div style="font-size:1.8rem;font-weight:800;color:#10b981;">{pct:.1f}%</div>
                   <div style="font-size:0.75rem;color:{C_MUTED};">Positif dari {int(total):,} komentar</div>
                 </div>
@@ -1845,7 +1977,7 @@ def page_ranking_penceramah() -> None:
             )
 
     # ── Tabel lengkap ──
-    section_heading("📊 Tabel Lengkap Ranking")
+    section_heading("Tabel Lengkap Ranking")
     kolom_tampil = [c for c in [
         KOLOM_CHANNEL, "total_komentar", "jumlah_positif", "jumlah_negatif",
         "pct_positif", "pct_negatif", "sentimen_dominan"
@@ -1861,7 +1993,7 @@ def page_ranking_penceramah() -> None:
 
     # ── Bar chart % positif ──
     if "pct_positif" in df_p.columns:
-        section_heading("📈 % Komentar Positif (Top 20 Penceramah)")
+        section_heading("Persentase Komentar Positif (Top 20 Penceramah)")
         df_top20 = df_p.head(20).copy()
         fig_rank = px.bar(
             df_top20, x="pct_positif", y=KOLOM_CHANNEL,
@@ -1878,7 +2010,7 @@ def page_ranking_penceramah() -> None:
 
     # ── Scatter ──
     if "pct_positif" in df_p.columns and "total_komentar" in df_p.columns:
-        section_heading("🔵 Scatter: Volume Komentar vs % Sentimen Positif")
+        section_heading("Scatter: Volume Komentar vs Persentase Sentimen Positif")
         fig_sc = px.scatter(
             df_p, x="total_komentar", y="pct_positif",
             text=KOLOM_CHANNEL,
@@ -1902,61 +2034,47 @@ def page_ranking_penceramah() -> None:
 def main() -> None:
     inject_css()
 
-    # ── Sidebar ──
+    pages = [
+        st.Page(page_overview, title="Overview", icon=":material/home:", url_path="overview", default=True),
+        st.Page(page_eda, title="EDA Dashboard", icon=":material/bar_chart:", url_path="eda"),
+        st.Page(page_evaluasi, title="Evaluasi Model", icon=":material/monitoring:", url_path="evaluasi"),
+        st.Page(page_demo, title="Demo Klasifikasi", icon=":material/psychology:", url_path="demo"),
+        st.Page(page_pencarian, title="Pencarian Penceramah", icon=":material/person_search:", url_path="pencarian"),
+        st.Page(page_ranking_penceramah, title="Ranking Penceramah", icon=":material/leaderboard:", url_path="ranking"),
+    ]
+    pg = st.navigation(pages, position="hidden")
+
+    # ── Sidebar: Brand Header di atas, Navbar di tengah, Filter EDA di bawah ──
     with st.sidebar:
         st.markdown(
             f"""
-            <div style="text-align:center;padding:20px 0 16px;">
-              <div style="font-size:2.4rem;">🕌</div>
-              <div style="font-size:0.95rem;font-weight:700;color:#f8fafc;line-height:1.3;margin-top:6px;">
-                Sentimen Dakwah<br>Digital Bandung
+            <div style="text-align:center;padding:8px 8px 12px;">
+              <div class="brand-badge">{svg_icon("bar_chart", 22, "#f8fafc")}</div>
+              <div style="font-size:0.88rem;font-weight:700;color:#f8fafc;line-height:1.3;margin-top:8px;">
+                Sentimen Dakwah Digital Bandung
               </div>
-              <div style="font-size:0.75rem;opacity:0.65;margin-top:4px;">{NAMA_PENELITI} · {NIM}</div>
+              <div style="font-size:0.74rem;opacity:0.75;margin-top:3px;">{NAMA_PENELITI} · {NIM}</div>
+              <div style="font-size:0.7rem;opacity:0.5;margin-top:5px;">
+                MNB · TF-IDF 5K · Akurasi 80.92%
+              </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        st.markdown('<hr style="border-color:rgba(255,255,255,0.15);margin:0 0 12px;">', unsafe_allow_html=True)
+        st.markdown('<hr style="border-color:rgba(255,255,255,0.15);margin:4px 0 12px;">', unsafe_allow_html=True)
 
-        menu_items = {
-            "🏠  Overview":                    "Overview",
-            "📊  EDA Dashboard":               "EDA Dashboard",
-            "📈  Evaluasi Model":              "Evaluasi Model",
-            "🤖  Demo Klasifikasi":            "Demo Klasifikasi Real-Time",
-            "🔍  Pencarian Penceramah":        "Pencarian Penceramah & Video",
-            "🏆  Ranking Penceramah":          "Ranking Penceramah",
-        }
+        with st.container(key="sidebar_nav"):
+            for p in pages:
+                if p == pg:
+                    with st.container(key="sidebar_nav_active"):
+                        st.page_link(p, width="stretch")
+                else:
+                    st.page_link(p, width="stretch")
 
-        pilihan_label = st.radio(
-            "Navigasi",
-            options=list(menu_items.keys()),
-            label_visibility="collapsed",
-        )
-        pilihan = menu_items[pilihan_label]
-
-        st.markdown(
-            f"""
-            <div style="position:absolute;bottom:20px;left:0;right:0;text-align:center;
-                        font-size:0.72rem;opacity:0.4;color:white;">
-              MNB · TF-IDF 5K · Akurasi 80.92%
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown('<hr style="border-color:rgba(255,255,255,0.15);margin:12px 0;">', unsafe_allow_html=True)
 
     # ── Route ──
-    if pilihan == "Overview":
-        page_overview()
-    elif pilihan == "EDA Dashboard":
-        page_eda()
-    elif pilihan == "Evaluasi Model":
-        page_evaluasi()
-    elif pilihan == "Demo Klasifikasi Real-Time":
-        page_demo()
-    elif pilihan == "Pencarian Penceramah & Video":
-        page_pencarian()
-    elif pilihan == "Ranking Penceramah":
-        page_ranking_penceramah()
+    pg.run()
 
 
 if __name__ == "__main__":
