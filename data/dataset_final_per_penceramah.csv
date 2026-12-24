@@ -1,55 +1,54 @@
 ﻿,channel_name,total_komentar,jumlah_positif,jumlah_negatif,pct_positif,pct_negatif,sentimen_dominan
 1,"Ustad Taufiqurrahman, SQ",11,10,1,90.9,9.1,Positif
-2,Bunda Imas Karyamah,32,29,3,90.6,9.4,Positif
-3,Ustadz Aam Amiruddin (Percikan Iman),41,36,5,87.8,12.2,Positif
-4,Ustadz Abdul Somad (UAS),664,581,83,87.5,12.5,Positif
-5,Ustadz Handy Bonny,357,310,47,86.8,13.2,Positif
-6,Ustadz Ucu Najmudin,70,59,11,84.3,15.7,Positif
-7,Buya Yahya (Al-Bahjah),460,371,89,80.7,19.3,Positif
-8,Ustadz Subhan Bawazier,36,29,7,80.6,19.4,Positif
-9,Ustadzah Qotrunnada,487,385,102,79.1,20.9,Positif
-10,Ustadzah Halimah Alaydrus,475,374,101,78.7,21.3,Positif
-11,Ustadz Nuzul Dzikri,37,29,8,78.4,21.6,Positif
-12,Gus Baha (KH. Ahmad Bahauddin Nursalim),92,72,20,78.3,21.7,Positif
-13,Ustadzah Irena Handono,608,473,135,77.8,22.2,Positif
-14,Gus Iqdam,362,281,81,77.6,22.4,Positif
-15,Ustadzah Yati Priyati,430,331,99,77.0,23.0,Positif
-16,Ustadzah Hj. Aah Nurul Muhibbah,4,3,1,75.0,25.0,Positif
-17,Aa Gym (KH. Abdullah Gymnastiar),477,357,120,74.8,25.2,Positif
-18,Ustadz Syam El Marusy,256,191,65,74.6,25.4,Positif
-19,Ustadz Zacky Mirza,27,20,7,74.1,25.9,Positif
-20,Ustadz Agam Fachrul,7,5,2,71.4,28.6,Positif
-21,Ustadz Das'ad Latif,697,488,209,70.0,30.0,Positif
+2,Ustadz Aam Amiruddin (Percikan Iman),41,37,4,90.2,9.8,Positif
+3,Ustadz Ucu Najmudin,105,93,12,88.6,11.4,Positif
+4,Ustadz Abdul Somad (UAS),668,587,81,87.9,12.1,Positif
+5,Ustadz Handy Bonny,359,312,47,86.9,13.1,Positif
+6,Buya Yahya (Al-Bahjah),459,371,88,80.8,19.2,Positif
+7,Ustadz Subhan Bawazier,36,29,7,80.6,19.4,Positif
+8,Ustadzah Qotrunnada,487,385,102,79.1,20.9,Positif
+9,Ustadzah Halimah Alaydrus,475,373,102,78.5,21.5,Positif
+10,Ustadz Nuzul Dzikri,37,29,8,78.4,21.6,Positif
+11,Gus Baha (KH. Ahmad Bahauddin Nursalim),92,72,20,78.3,21.7,Positif
+12,Ustadzah Irena Handono,608,473,135,77.8,22.2,Positif
+13,Gus Iqdam,362,281,81,77.6,22.4,Positif
+14,Ustadzah Yati Priyati,429,330,99,76.9,23.1,Positif
+15,Aa Gym (KH. Abdullah Gymnastiar),481,363,118,75.5,24.5,Positif
+16,Ustadz Syam El Marusy,258,194,64,75.2,24.8,Positif
+17,Ustadzah Hj. Aah Nurul Muhibbah,4,3,1,75.0,25.0,Positif
+18,Ustadz Zacky Mirza,27,20,7,74.1,25.9,Positif
+19,Ustadz Agam Fachrul,7,5,2,71.4,28.6,Positif
+20,Ustadz Das'ad Latif,704,500,204,71.0,29.0,Positif
+21,Ustadz Syafiq Riza Basalamah,410,282,128,68.8,31.2,Positif
 22,Ustadz Adi Hidayat,783,536,247,68.5,31.5,Positif
-23,Ustadz Syafiq Riza Basalamah,410,281,129,68.5,31.5,Positif
-24,Habib Rifky Alaydrus,557,372,185,66.8,33.2,Positif
-25,Ustadzah Haneen Akira,6,4,2,66.7,33.3,Positif
-26,Ustadz Erick Yusuf,3,2,1,66.7,33.3,Positif
-27,Habib Umar bin Hafidz,288,190,98,66.0,34.0,Positif
+23,Habib Rifky Alaydrus,558,373,185,66.8,33.2,Positif
+24,Ustadzah Haneen Akira,6,4,2,66.7,33.3,Positif
+25,Ustadz Erick Yusuf,3,2,1,66.7,33.3,Positif
+26,Habib Umar bin Hafidz,288,190,98,66.0,34.0,Positif
+27,Ustadz Bendri Jaisyurrahman,103,66,37,64.1,35.9,Positif
 28,dr. Aisah Dahlan,368,236,132,64.1,35.9,Positif
 29,Ustadz Dennis Lim (Koh Dennis),303,194,109,64.0,36.0,Positif
-30,Ustadzah Mumpuni Handayayekti,357,228,129,63.9,36.1,Positif
-31,Ustadz Bendri Jaisyurrahman,102,65,37,63.7,36.3,Positif
-32,Ustadz Khalid Basalamah,22,14,8,63.6,36.4,Positif
-33,Ustadz Zulkifli Muhammad Ali,626,381,245,60.9,39.1,Positif
-34,Ustadz Oemar Mita (Syameela) ,329,200,129,60.8,39.2,Positif
-35,Ustadz Salim A. Fillah,158,95,63,60.1,39.9,Positif
-36,Ustadz Hilman Fauzi,501,294,207,58.7,41.3,Positif
-37,Ustadz Maulana,179,103,76,57.5,42.5,Positif
-38,Ustadz Yusuf Burhanudin,11,6,5,54.5,45.5,Positif
-39,Ustadz Firanda Andirja,266,144,122,54.1,45.9,Positif
-40,Ustadz Rahmat Baequni,192,103,89,53.6,46.4,Positif
-41,Ustadz Edgar Hamas,256,136,120,53.1,46.9,Positif
-42,KH. Jujun Junaedi,191,100,91,52.4,47.6,Positif
-43,Ustadzah Oki Setiana Dewi,163,85,78,52.1,47.9,Positif
-44,Gus Fuad Plered (KH. Fuad Thalib),618,313,305,50.6,49.4,Positif
-45,Ustadz Evie Effendi,8,4,4,50.0,50.0,Positif
-46,Ustadz Wijayanto,17,8,9,47.1,52.9,Negatif
-47,Ustadz Hanan Attaki (Shift Pemuda Hijrah),348,159,189,45.7,54.3,Negatif
-48,Habib Husein Ja'far Al Hadar,177,73,104,41.2,58.8,Negatif
-49,Dr. Zaidul Akbar (Jurus Sehat Rasulullah),389,158,231,40.6,59.4,Negatif
-50,Ustadz Muhammad Faizar Hidayatullah ,768,306,462,39.8,60.2,Negatif
-51,Dr. Saiful Islam Mubarak,24,9,15,37.5,62.5,Negatif
+30,Ustadzah Mumpuni Handayayekti,356,228,128,64.0,36.0,Positif
+31,Ustadz Khalid Basalamah,22,14,8,63.6,36.4,Positif
+32,Ustadz Oemar Mita (Syameela) ,330,202,128,61.2,38.8,Positif
+33,Ustadz Zulkifli Muhammad Ali,625,381,244,61.0,39.0,Positif
+34,Ustadz Salim A. Fillah,158,95,63,60.1,39.9,Positif
+35,Ustadz Hilman Fauzi,506,298,208,58.9,41.1,Positif
+36,Ustadz Maulana,179,103,76,57.5,42.5,Positif
+37,Ustadz Yusuf Burhanudin,11,6,5,54.5,45.5,Positif
+38,Ustadz Firanda Andirja,265,144,121,54.3,45.7,Positif
+39,Ustadz Rahmat Baequni,192,104,88,54.2,45.8,Positif
+40,Ustadz Edgar Hamas,256,138,118,53.9,46.1,Positif
+41,KH. Jujun Junaedi,195,104,91,53.3,46.7,Positif
+42,Ustadzah Oki Setiana Dewi,163,85,78,52.1,47.9,Positif
+43,Gus Fuad Plered (KH. Fuad Thalib),619,313,306,50.6,49.4,Positif
+44,Ustadz Evie Effendi,8,4,4,50.0,50.0,Positif
+45,Ustadz Wijayanto,17,8,9,47.1,52.9,Negatif
+46,Ustadz Hanan Attaki (Shift Pemuda Hijrah),348,162,186,46.6,53.4,Negatif
+47,Habib Husein Ja'far Al Hadar,177,73,104,41.2,58.8,Negatif
+48,Dr. Zaidul Akbar (Jurus Sehat Rasulullah),389,159,230,40.9,59.1,Negatif
+49,Ustadz Muhammad Faizar Hidayatullah ,765,306,459,40.0,60.0,Negatif
+50,Dr. Saiful Islam Mubarak,24,9,15,37.5,62.5,Negatif
+51,KH. Athian Ali,518,186,332,35.9,64.1,Negatif
 52,Mamah Dedeh,300,107,193,35.7,64.3,Negatif
-53,KH. Athian Ali,518,179,339,34.6,65.4,Negatif
-54,Ustadz Felix Siauw,774,252,522,32.6,67.4,Negatif
+53,Ustadz Felix Siauw,776,253,523,32.6,67.4,Negatif

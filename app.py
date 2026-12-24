@@ -974,7 +974,7 @@ def footer() -> None:
         <div class="app-footer">
             Sistem Analisis Sentimen Konten Dakwah Digital — Kota Bandung
             &nbsp;|&nbsp; Peneliti: <strong>{NAMA_PENELITI}</strong> &nbsp;|&nbsp; NIM: <strong>{NIM}</strong>
-            &nbsp;|&nbsp; Model: Multinomial Naive Bayes + TF-IDF
+            &nbsp;|&nbsp; Model: Complement Naive Bayes + TF-IDF
         </div>
         """,
         unsafe_allow_html=True,
@@ -1029,30 +1029,7 @@ def _load_data_with_skeleton() -> tuple:
 def page_overview() -> None:
     df_komentar, _df_video, _df_penceramah = _load_data_with_skeleton()
 
-    ringkasan = load_ringkasan()
-
-    # ── Hero Banner ──
-    st.markdown(
-        f"""
-        <div class="page-hero">
-          <h1>Analisis Sentimen Konten Dakwah Digital<br>Kota Bandung</h1>
-          <p>
-            Visualisasi hasil klasifikasi sentimen komentar YouTube dari penceramah dakwah Islam
-            di Kota Bandung menggunakan <strong>Multinomial Naive Bayes</strong> dengan representasi fitur
-            <strong>TF-IDF</strong> dan pelabelan berbasis <strong>Lexicon INSET</strong>.
-          </p>
-          <div class="badge-row">
-            <span class="badge">{svg_icon("user", 14)} {NAMA_PENELITI}</span>
-            <span class="badge">{svg_icon("graduation", 14)} NIM {NIM}</span>
-            <span class="badge">{svg_icon("cpu", 14)} Multinomial Naive Bayes</span>
-            <span class="badge">{svg_icon("target", 14)} Akurasi 80.92%</span>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # ── KPI Row 1 ──
+    ringkasan         = load_ringkasan()
     total_komentar    = ringkasan.get("total_data", len(df_komentar))
     jumlah_penceramah = df_komentar[KOLOM_CHANNEL].nunique()
     jumlah_topik      = df_komentar[KOLOM_TOPIK].nunique()
@@ -1066,13 +1043,36 @@ def page_overview() -> None:
     jml_pos           = dist_json.get("Positif", 0)
     jml_neg           = dist_json.get("Negatif", 0)
 
+    # ── Hero Banner ──
+    st.markdown(
+        f"""
+        <div class="page-hero">
+          <h1>Analisis Sentimen Konten Dakwah Digital<br>Kota Bandung</h1>
+          <p>
+            Visualisasi hasil klasifikasi sentimen komentar YouTube dari penceramah dakwah Islam
+            di Kota Bandung menggunakan <strong>Complement Naive Bayes</strong> dengan representasi fitur
+            <strong>TF-IDF</strong> dan pelabelan berbasis <strong>Lexicon INSET</strong>.
+          </p>
+          <div class="badge-row">
+            <span class="badge">{svg_icon("user", 14)} {NAMA_PENELITI}</span>
+            <span class="badge">{svg_icon("graduation", 14)} NIM {NIM}</span>
+            <span class="badge">{svg_icon("cpu", 14)} Complement Naive Bayes</span>
+            <span class="badge">{svg_icon("target", 14)} Akurasi {akurasi_str}</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # ── KPI Row 1 ──
+
     st.markdown(
         f"""
         <div class="kpi-grid">
           {kpi_card("message_square", f"{total_komentar:,}", "Total Komentar Berlabel")}
           {kpi_card("users", str(jumlah_penceramah), "Penceramah")}
           {kpi_card("book_open", str(jumlah_topik), "Topik Dakwah")}
-          {kpi_card("target", akurasi_str, "Akurasi Model MNB")}
+          {kpi_card("target", akurasi_str, "Akurasi Model CNB")}
         </div>
         <div class="kpi-grid">
           {kpi_card("scale", f1_str, "F1-Score (Weighted)")}
@@ -1103,8 +1103,8 @@ def page_overview() -> None:
           <div class="pipeline-arrow">→</div>
           <div class="pipeline-step">
             <div class="step-num">3</div>
-            <h4>Labeling &amp; Pemodelan MNB</h4>
-            <p>Pelabelan sentimen via Lexicon INSET, pelatihan Multinomial Naive Bayes dengan TF-IDF, dan evaluasi performa</p>
+            <h4>Labeling &amp; Pemodelan CNB</h4>
+            <p>Pelabelan sentimen via Lexicon INSET, pelatihan Complement Naive Bayes dengan TF-IDF, dan evaluasi performa</p>
           </div>
         </div>
         """,
@@ -1422,7 +1422,7 @@ def page_evaluasi() -> None:
         """
         <div class="page-hero">
           <h1>Evaluasi Model</h1>
-          <p>Performa Multinomial Naive Bayes dengan TF-IDF pada dataset komentar YouTube dakwah Kota Bandung.</p>
+          <p>Performa Complement Naive Bayes dengan TF-IDF pada dataset komentar YouTube dakwah Kota Bandung.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1434,7 +1434,7 @@ def page_evaluasi() -> None:
         st.markdown(
             f"""
             <div class="kpi-grid">
-              {kpi_card("cpu", ringkasan.get("model", "MNB"), "Model")}
+              {kpi_card("cpu", ringkasan.get("model", "CNB"), "Model")}
               {kpi_card("sliders", str(ringkasan.get("alpha", "N/A")), "Alpha (Laplace Smoothing)")}
               {kpi_card("database", f"{ringkasan.get('total_data', 0):,}", "Total Data Berlabel")}
               {kpi_card("hash", f"{ringkasan.get('jumlah_fitur', 5000):,}", "Fitur TF-IDF")}
@@ -1928,6 +1928,17 @@ def page_pencarian() -> None:
 # ------------------------------------------------------------------
 # 5.6  page_ranking_penceramah
 # ------------------------------------------------------------------
+def _wilson_lower_bound(pos: float, n: float, z: float = 1.96) -> float:
+    """Hitung batas bawah Wilson score interval (dalam %) untuk menghindari bias sampel kecil."""
+    if n <= 0:
+        return 0.0
+    p = pos / n
+    denom = 1.0 + (z * z) / n
+    center = p + (z * z) / (2.0 * n)
+    margin = z * np.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)
+    return round(float((center - margin) / denom * 100.0), 1)
+
+
 def page_ranking_penceramah() -> None:
     df_komentar, df_video, df_penceramah = _load_data_with_skeleton()
 
@@ -1936,7 +1947,7 @@ def page_ranking_penceramah() -> None:
         """
         <div class="page-hero">
           <h1>Ranking Penceramah</h1>
-          <p>Peringkat penceramah berdasarkan persentase komentar positif, volume komentar, dan sentimen dominan.</p>
+          <p>Peringkat penceramah berdasarkan persentase komentar positif, skor terbobot Wilson, volume komentar, dan sentimen dominan.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1946,31 +1957,82 @@ def page_ranking_penceramah() -> None:
         st.warning("Data penceramah tidak tersedia.", icon=":material/warning:")
         return
 
-    df_p = df_penceramah.copy()
-    if df_p.columns[0] in ["", "Unnamed: 0"]:
-        df_p = df_p.drop(columns=[df_p.columns[0]])
+    df_p_all = df_penceramah.copy()
+    if df_p_all.columns[0] in ["", "Unnamed: 0"]:
+        df_p_all = df_p_all.drop(columns=[df_p_all.columns[0]])
 
-    if "pct_positif" in df_p.columns:
-        df_p = df_p.sort_values("pct_positif", ascending=False).reset_index(drop=True)
+    if {"jumlah_positif", "total_komentar"}.issubset(df_p_all.columns):
+        df_p_all["skor_wilson"] = df_p_all.apply(
+            lambda r: _wilson_lower_bound(r["jumlah_positif"], r["total_komentar"]),
+            axis=1,
+        )
+
+    # ── Kontrol Filter & Metode Ranking (mengatasi bias sampel kecil) ──
+    max_kom = int(df_p_all["total_komentar"].max()) if "total_komentar" in df_p_all.columns and not df_p_all.empty else 200
+    c_ctrl1, c_ctrl2 = st.columns([1, 1])
+    with c_ctrl1:
+        min_komentar = st.slider(
+            "Minimal jumlah komentar per penceramah:",
+            min_value=1,
+            max_value=min(200, max_kom),
+            value=min(50, max_kom),
+            step=5,
+            help="Menyaring penceramah dengan sampel terlalu kecil agar persentase tidak bias.",
+        )
+    with c_ctrl2:
+        metode_urut = st.segmented_control(
+            "Urutkan peringkat berdasarkan:",
+            options=["Persentase Positif (%)", "Skor Wilson 95% (Terbobot)"],
+            default="Persentase Positif (%)",
+            selection_mode="single",
+        )
+        if not metode_urut:
+            metode_urut = "Persentase Positif (%)"
+
+    df_p = (
+        df_p_all[df_p_all["total_komentar"] >= min_komentar].copy()
+        if "total_komentar" in df_p_all.columns
+        else df_p_all.copy()
+    )
+    if df_p.empty:
+        st.info("Tidak ada penceramah yang memenuhi batas minimal komentar tersebut.", icon=":material/info:")
+        footer()
+        return
+
+    sort_col = "skor_wilson" if (metode_urut == "Skor Wilson 95% (Terbobot)" and "skor_wilson" in df_p.columns) else "pct_positif"
+    sort_cols = [c for c in [sort_col, "total_komentar"] if c in df_p.columns]
+    if sort_cols:
+        df_p = df_p.sort_values(sort_cols, ascending=[False] * len(sort_cols)).reset_index(drop=True)
         df_p.index += 1
+
+    st.caption(
+        f"Menampilkan **{len(df_p)}** dari **{len(df_p_all)}** penceramah dengan minimal **{min_komentar}** komentar berlabel."
+    )
 
     # ── Top 3 highlight ──
     top3 = df_p.head(3)
     rank_classes = ["rank-1", "rank-2", "rank-3"]
     section_heading("Top 3 Penceramah Sentimen Positif Tertinggi")
-    cols3 = st.columns(3)
+    cols3 = st.columns(len(top3))
     for i, (_, row) in enumerate(top3.iterrows()):
         with cols3[i]:
             pct = row.get("pct_positif", 0)
+            wilson = row.get("skor_wilson", None)
             nama = row.get(KOLOM_CHANNEL, "N/A")
             total = row.get("total_komentar", 0)
+            utama_val = wilson if (sort_col == "skor_wilson" and wilson is not None) else pct
+            sub_lbl = (
+                f"Skor Wilson 95% · {pct:.1f}% positif ({int(total):,} komentar)"
+                if (sort_col == "skor_wilson" and wilson is not None)
+                else f"Positif dari {int(total):,} komentar"
+            )
             st.markdown(
                 f"""
                 <div class="info-card" style="text-align:center;padding:24px 16px;">
                   <div class="rank-badge {rank_classes[i]}">{svg_icon("award", 14)} Peringkat #{i + 1}</div>
                   <div style="font-weight:700;font-size:0.95rem;color:{C_TEXT};margin:8px 0 4px;">{nama}</div>
-                  <div style="font-size:1.8rem;font-weight:800;color:#10b981;">{pct:.1f}%</div>
-                  <div style="font-size:0.75rem;color:{C_MUTED};">Positif dari {int(total):,} komentar</div>
+                  <div style="font-size:1.8rem;font-weight:800;color:#10b981;">{utama_val:.1f}%</div>
+                  <div style="font-size:0.75rem;color:{C_MUTED};">{sub_lbl}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1980,13 +2042,13 @@ def page_ranking_penceramah() -> None:
     section_heading("Tabel Lengkap Ranking")
     kolom_tampil = [c for c in [
         KOLOM_CHANNEL, "total_komentar", "jumlah_positif", "jumlah_negatif",
-        "pct_positif", "pct_negatif", "sentimen_dominan"
+        "pct_positif", "pct_negatif", "skor_wilson", "sentimen_dominan"
     ] if c in df_p.columns]
 
     st.dataframe(
         df_p[kolom_tampil]
-            .style.background_gradient(subset=["pct_positif"] if "pct_positif" in kolom_tampil else [], cmap="Greens")
-            .format({c: "{:.1f}%" for c in ["pct_positif", "pct_negatif"] if c in kolom_tampil}),
+            .style.background_gradient(subset=[sort_col] if sort_col in kolom_tampil else [], cmap="Greens")
+            .format({c: "{:.1f}%" for c in ["pct_positif", "pct_negatif", "skor_wilson"] if c in kolom_tampil}),
         use_container_width=True,
         height=460,
     )
@@ -2043,6 +2105,8 @@ def main() -> None:
         st.Page(page_ranking_penceramah, title="Ranking Penceramah", icon=":material/leaderboard:", url_path="ranking"),
     ]
     pg = st.navigation(pages, position="hidden")
+    ringkasan_sb = load_ringkasan()
+    akurasi_sb = f"{ringkasan_sb.get('accuracy', 0.8067):.2%}"
 
     # ── Sidebar: Brand Header di atas, Navbar di tengah, Filter EDA di bawah ──
     with st.sidebar:
@@ -2055,7 +2119,7 @@ def main() -> None:
               </div>
               <div style="font-size:0.74rem;opacity:0.75;margin-top:3px;">{NAMA_PENELITI} · {NIM}</div>
               <div style="font-size:0.7rem;opacity:0.5;margin-top:5px;">
-                MNB · TF-IDF 5K · Akurasi 80.92%
+                CNB · TF-IDF 5K · Akurasi {akurasi_sb}
               </div>
             </div>
             """,

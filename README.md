@@ -71,7 +71,7 @@ project_root/
 │       └── progress_checkpoint.json
 │
 ├── model/
-│   ├── model_naive_bayes.pkl       ← Model Multinomial Naive Bayes terlatih
+│   ├── model_naive_bayes.pkl       ← Model Complement Naive Bayes terlatih
 │   └── tfidf_vectorizer.pkl        ← TF-IDF Vectorizer terlatih
 │
 ├── eda_report/                     ← Grafik PNG hasil notebook
@@ -150,7 +150,7 @@ pytest tests/test_properties.py -v
 | `data/dataset_final_video.csv` | Metadata video |
 | `data/dataset_final_per_penceramah.csv` | Statistik penceramah |
 | `data/ringkasan_hasil.json` | Ringkasan model |
-| `model/model_naive_bayes.pkl` | Model MNB |
+| `model/model_naive_bayes.pkl` | Model Complement Naive Bayes |
 | `model/tfidf_vectorizer.pkl` | TF-IDF Vectorizer |
 
 ---
